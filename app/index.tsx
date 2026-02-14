@@ -1,6 +1,7 @@
 import { Button } from "@/components/Button";
 import { Colors } from "@/constants/Colors";
 import { useClerk, useUser } from "@clerk/clerk-expo";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function Index() {
@@ -12,6 +13,14 @@ export default function Index() {
       <Text style={styles.title}>Welcome, {user?.firstName}!</Text>
       <Text style={styles.subtitle}>You are signed in.</Text>
       <Button title="Sign Out" onPress={() => signOut()} style={styles.button} />
+      <Button
+        title="Clear Onboarding (Debug)"
+        onPress={async () => {
+          await AsyncStorage.removeItem("onboarding_complete");
+          alert("Onboarding status cleared! Restart app.");
+        }}
+        style={{ marginTop: 20, backgroundColor: 'red' }}
+      />
     </View>
   );
 }
