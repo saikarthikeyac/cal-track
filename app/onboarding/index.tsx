@@ -101,13 +101,31 @@ export default function OnboardingScreen() {
         if (!user) return;
         setLoading(true);
         try {
+            // Format Birthday
+            const mm = month.padStart(2, '0');
+            const dd = day.padStart(2, '0');
+            const birthDateStr = `${year}-${mm}-${dd}`;
+
+            // Calculate Age
+            const birthDate = new Date(birthDateStr);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const m = today.getMonth() - birthDate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            // Conversions (Simple)
+            const cmVal = (parseFloat(heightFt) * 30.48).toFixed(1);
+            const lbsVal = (parseFloat(weightKg) * 2.20462).toFixed(1);
+
             const onboardingData = {
                 gender: gender!,
                 goal: goal!,
                 workoutFrequency: workoutFrequency!,
-                birthday: `${year}-${month}-${day}`,
-                height: { ft: heightFt, cm: heightCm }, // Assuming simplistic ft for now
-                weight: { kg: weightKg, lbs: weightLbs }, // Assuming simplistic kg for now
+                birthday: birthDateStr,
+                height: { ft: heightFt, cm: cmVal },
+                weight: { kg: weightKg, lbs: lbsVal },
                 // Defer onboardingComplete until AI plan is generated
             };
 
@@ -121,9 +139,9 @@ export default function OnboardingScreen() {
                     gender,
                     goal,
                     workoutFrequency,
-                    age: "25", // Calculate age from birthdate ideally
-                    height: JSON.stringify({ ft: heightFt, cm: heightCm }),
-                    weight: JSON.stringify({ kg: weightKg, lbs: weightLbs }),
+                    age: age.toString(),
+                    height: JSON.stringify(onboardingData.height),
+                    weight: JSON.stringify(onboardingData.weight),
                 }
             });
 

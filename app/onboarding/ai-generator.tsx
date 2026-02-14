@@ -17,15 +17,24 @@ export default function AIGeneratorScreen() {
     const { user } = useUser();
     const params = useLocalSearchParams();
 
-    // Parse params (they come as strings)
-    const gender = params.gender as string;
-    const goal = params.goal as string;
-    const workoutFrequency = params.workoutFrequency as string;
-    const age = JSON.parse(params.age as string || "25"); // simplistic default
-    const height = JSON.parse(params.height as string || "{}");
-    const weight = JSON.parse(params.weight as string || "{}");
+    // Safe Parse Helpers
+    let gender = params.gender as string || "male";
+    let goal = params.goal as string || "lose";
+    let workoutFrequency = params.workoutFrequency as string || "3-4";
+    let age = 25;
+    let height = { ft: "5", cm: "170" };
+    let weight = { kg: "70", lbs: "154" };
+
+    try {
+        if (params.age) age = JSON.parse(params.age as string);
+        if (params.height) height = JSON.parse(params.height as string);
+        if (params.weight) weight = JSON.parse(params.weight as string);
+    } catch (e) {
+        console.error("Param Parse Error", e);
+    }
 
     const [loadingStep, setLoadingStep] = useState(0);
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [loadingMessage, setLoadingMessage] = useState("Initializing AI...");
     const [error, setError] = useState<string | null>(null);
 
@@ -101,8 +110,8 @@ export default function AIGeneratorScreen() {
             }
 
             // Artificial delay to show "Finalizing" if api was too fast
-            setTimeout(() => {
-                router.replace("/");
+            timeoutRef.current = setTimeout(() => {
+                router.replace("/(tabs)");
             }, 1000);
 
         } catch (err) {
@@ -111,12 +120,37 @@ export default function AIGeneratorScreen() {
         }
     };
 
+    const handleSkip = async () => {
+        if (user?.id) {
+            // Create default plan
+            const defaultPlan = {
+                calories: 2000,
+                protein: 150,
+                carbs: 200,
+                fat: 65,
+                water: 3,
+                fitnessGoal: goal,
+                workoutPlan: "General fitness routine",
+                generatedAt: new Date(),
+            };
+            await saveNutritionPlan(user.id, defaultPlan);
+            await AsyncStorage.setItem("onboarding_complete", "true");
+        }
+        router.replace("/(tabs)");
+    };
+
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        };
+    }, []);
+
     if (error) {
         return (
             <SafeAreaView style={styles.container}>
                 <Text style={styles.errorText}>{error}</Text>
                 <Button title="Retry" onPress={() => { setError(null); setLoadingStep(0); generatePlan(); }} />
-                <Button title="Skip AI (Go Home)" onPress={() => router.replace("/")} style={{ marginTop: 10, backgroundColor: Colors.secondary }} />
+                <Button title="Skip AI (Go Home)" onPress={handleSkip} style={{ marginTop: 10, backgroundColor: Colors.secondary }} />
             </SafeAreaView>
         );
     }

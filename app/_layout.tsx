@@ -61,8 +61,8 @@ function InitialLayout() {
         } else {
           // User is signed in and onboarded
           if (inAuthGroup || inOnboardingGroup) {
-            console.log("Redirecting to /");
-            router.replace("/");
+            console.log("Redirecting to /(tabs)");
+            router.replace("/(tabs)");
           }
         }
       } else if (!isSignedIn) {
@@ -76,7 +76,7 @@ function InitialLayout() {
     };
 
     checkOnboardingString();
-  }, [isLoaded, isSignedIn, userId, segments[0]]);
+  }, [isLoaded, isSignedIn, userId, segments]);
 
   if (!isLoaded) {
     return <Stack screenOptions={{ headerShown: false }} />;
