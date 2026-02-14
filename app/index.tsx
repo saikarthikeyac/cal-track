@@ -3,6 +3,13 @@ import { Colors } from "@/constants/Colors";
 import { useClerk, useUser } from "@clerk/clerk-expo";
 import { StyleSheet, Text, View } from "react-native";
 
+/**
+ * Shows a welcome screen with the current user's first name and a Sign Out button.
+ *
+ * Displays "Welcome, {firstName}!" when the user's first name is available and a subtitle indicating the user is signed in. Pressing the Sign Out button invokes Clerk's signOut action.
+ *
+ * @returns The rendered welcome screen view.
+ */
 export default function Index() {
   const { user } = useUser();
   const { signOut } = useClerk();
@@ -39,4 +46,3 @@ const styles = StyleSheet.create({
     width: '100%',
   }
 });
-

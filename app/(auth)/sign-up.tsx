@@ -12,6 +12,15 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, Vi
 
 WebBrowser.maybeCompleteAuthSession();
 
+/**
+ * Renders the sign-up screen with email/password registration, email-code verification, and Google OAuth.
+ *
+ * Shows a form to collect first name, last name, email, and password, initiates email verification when needed,
+ * handles verification code submission to complete sign-up and activate a session, and supports Google OAuth
+ * sign-in/sign-up flow that also persists user records to Firestore.
+ *
+ * @returns A React element representing the sign-up user interface.
+ */
 export default function SignUpScreen() {
     const { isLoaded, signUp, setActive } = useSignUp();
     const router = useRouter();

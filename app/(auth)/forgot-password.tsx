@@ -5,6 +5,13 @@ import { useSignIn } from '@clerk/clerk-expo';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+/**
+ * Renders a "Reset Password" screen with an email input and a control to send a reset link.
+ *
+ * Pressing the "Send Reset Link" button invokes the internal `onResetPress` handler, which currently logs the target email and is a placeholder for the actual reset flow.
+ *
+ * @returns A React element containing the reset password UI (email input and submit button).
+ */
 export default function ForgotPassword() {
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);

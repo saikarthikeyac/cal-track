@@ -12,6 +12,13 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, Vi
 
 WebBrowser.maybeCompleteAuthSession();
 
+/**
+ * Renders the sign-in screen with credential and Google OAuth authentication.
+ *
+ * Displays email and password inputs, a "Forgot Password?" link, a sign-in button, a Google social sign-in button, and a sign-up link. On successful credential sign-in or completed Google OAuth, activates the returned session, persists Google user details to Firestore when available, and navigates to the home route.
+ *
+ * @returns The rendered sign-in screen UI as a React element.
+ */
 export default function SignInScreen() {
     const { signIn, setActive, isLoaded } = useSignIn();
     const router = useRouter();
