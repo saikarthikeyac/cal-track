@@ -1,13 +1,15 @@
+import { FabMenu } from "@/components/FabMenu";
 import { Colors } from "@/constants/Colors";
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
 import { BarChart3, Home, Plus, User } from "lucide-react-native";
-import React from "react";
-import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const { width } = Dimensions.get("window");
 
-const TabBar = ({ state, descriptors, navigation }: any) => {
+const TabBar = ({ state, descriptors, navigation, menuVisible, setMenuVisible }: any) => {
+    const router = useRouter();
     const insets = useSafeAreaInsets();
 
     // We strictly focus on these 3 routes for the pill
@@ -64,7 +66,7 @@ const TabBar = ({ state, descriptors, navigation }: any) => {
             <TouchableOpacity
                 style={styles.fab}
                 activeOpacity={0.8}
-                onPress={() => alert("Add Item")}
+                onPress={() => setMenuVisible(true)}
             >
                 <Plus size={28} color="#FFF" />
             </TouchableOpacity>
@@ -73,18 +75,56 @@ const TabBar = ({ state, descriptors, navigation }: any) => {
 };
 
 export default function TabLayout() {
+    const [menuVisible, setMenuVisible] = useState(false);
+    const router = useRouter();
+
+    const handleOptionSelect = (option: string) => {
+        setMenuVisible(false);
+        switch (option) {
+            case 'exercise':
+                setMenuVisible(false); // Close menu
+                router.push("/log-exercise");
+                break;
+            case 'water':
+                // How to open water modal in Home? 
+                // For now, navigate to home. We can add context later if needed.
+                router.push("/(tabs)");
+                break;
+            case 'food':
+                // Open Food Database (Add Log)
+                // Based on previous code, maybe "add-log" screen?
+                // router.push("/add-log");
+                Alert.alert("Coming Soon", "Full food database coming soon!");
+                break;
+            case 'scan':
+                Alert.alert("Premium Feature", "Scan Food is a premium feature.");
+                break;
+        }
+    };
+
     return (
-        <Tabs
-            tabBar={(props) => <TabBar {...props} />}
-            screenOptions={{ headerShown: false }}
-        >
-            <Tabs.Screen name="index" options={{ title: "Home" }} />
-            <Tabs.Screen name="analytics" options={{ title: "Analytics" }} />
-            <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-            {/* We can have 'add' route or just omit it if FAB is handled manually above. 
-          If we omit it, the router won't know about it, which is fine for a modal action. 
-          But if 'add' is a screen, include it but filter it out in TabBar map. */}
-        </Tabs>
+        <>
+            <Tabs
+                tabBar={(props) => (
+                    <TabBar
+                        {...props}
+                        menuVisible={menuVisible}
+                        setMenuVisible={setMenuVisible}
+                    />
+                )}
+                screenOptions={{ headerShown: false }}
+            >
+                <Tabs.Screen name="index" options={{ title: "Home" }} />
+                <Tabs.Screen name="analytics" options={{ title: "Analytics" }} />
+                <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+            </Tabs>
+
+            <FabMenu
+                visible={menuVisible}
+                onClose={() => setMenuVisible(false)}
+                onOptionSelect={handleOptionSelect}
+            />
+        </>
     );
 }
 
@@ -99,13 +139,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingHorizontal: 20,
         backgroundColor: "transparent",
-        // Make sure we can click through empty space? 
-        // In RN, View captures touches if it has size. 
-        // Here we wrap content. But flex-row wraps tightly?
-        // We added separate views. 
-        // Actually, tabBarContainer spans full width. 
-        // To allow clicks through empty areas (if any), pointerEvents="box-none" 
-        // But TabBars are usually solid interaction zones.
+        pointerEvents: 'box-none', // Allow touches to pass through empty areas
     },
     pillContainer: {
         flex: 1, // Take available space
